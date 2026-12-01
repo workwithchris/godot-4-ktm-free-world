@@ -17,13 +17,65 @@ extends VehicleBody3D
 ## car doesn't drift off from stray input or engine braking never settling.
 @export var active := true
 
+@onready var _headlight_l: MeshInstance3D = get_node_or_null("HeadlightL")
+@onready var _headlight_r: MeshInstance3D = get_node_or_null("HeadlightR")
+@onready var _taillight_l: MeshInstance3D = get_node_or_null("TaillightL")
+@onready var _taillight_r: MeshInstance3D = get_node_or_null("TaillightR")
+var _engine_audio: AudioStreamPlayer3D
+var _beam_l: SpotLight3D
+var _beam_r: SpotLight3D
+
+func _ready() -> void:
+	const ENG_PATH := "res://assets/audio/engine_loop.wav"
+	if ResourceLoader.exists(ENG_PATH):
+		var s := load(ENG_PATH) as AudioStreamWAV
+		if s:
+			s.loop_mode = AudioStreamWAV.LOOP_FORWARD
+			s.loop_end = int(s.mix_rate)
+			_engine_audio = AudioStreamPlayer3D.new()
+			_engine_audio.stream = s
+			_engine_audio.unit_size = 10.0
+			_engine_audio.max_distance = 60.0
+			_engine_audio.volume_db = -24.0
+			add_child(_engine_audio)
+			_engine_audio.play()
+	_beam_l = _make_headlight_beam(Vector3(-0.58, 0.22, -1.98))
+	_beam_r = _make_headlight_beam(Vector3(0.58, 0.22, -1.98))
+
+func _make_headlight_beam(pos: Vector3) -> SpotLight3D:
+	var spot := SpotLight3D.new()
+	spot.position = pos
+	spot.rotation_degrees = Vector3(-6.0, 0.0, 0.0)
+	spot.spot_range = 32.0
+	spot.spot_angle = 32.0
+	spot.light_color = Color(1.0, 0.94, 0.80)
+	spot.light_energy = 2.4
+	spot.shadow_enabled = false
+	spot.visible = false
+	add_child(spot)
+	return spot
+
+func set_dusk(enabled: bool) -> void:
+	for beam in [_beam_l, _beam_r]:
+		if beam:
+			beam.visible = enabled
+	var energy := 2.8 if enabled else 0.6
+	for hl in [_headlight_l, _headlight_r]:
+		if hl and hl.mesh and hl.mesh.material is StandardMaterial3D:
+			(hl.mesh.material as StandardMaterial3D).emission_energy_multiplier = energy
+
 func _physics_process(delta: float) -> void:
+	if _engine_audio:
+		var spd := linear_velocity.length()
+		_engine_audio.pitch_scale = clampf(0.8 + spd * 0.055, 0.75, 2.4)
+		_engine_audio.volume_db = (-12.0 + minf(spd * 0.35, 6.0)) if active else -36.0
 	# Don't drive while parked with nobody in it, or while the player is
 	# typing in a text field (e.g. place search).
 	if not active or get_viewport().gui_get_focus_owner() is LineEdit:
 		engine_force = 0.0
 		brake = 3.0
 		steering = move_toward(steering, 0.0, steer_speed * delta)
+		_set_brake_lights(false)
 		return
 
 	# get_axis returns strength(positive) - strength(negative).
@@ -57,3 +109,10 @@ func _physics_process(delta: float) -> void:
 		# Coasting: a little engine braking so the car settles.
 		engine_force = 0.0
 		brake = 0.5
+	_set_brake_lights(brake > 1.0)
+
+func _set_brake_lights(lit: bool) -> void:
+	var energy := 2.4 if lit else 0.24
+	for tl in [_taillight_l, _taillight_r]:
+		if tl and tl.mesh and tl.mesh.material is StandardMaterial3D:
+			(tl.mesh.material as StandardMaterial3D).emission_energy_multiplier = energy

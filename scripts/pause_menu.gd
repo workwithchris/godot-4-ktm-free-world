@@ -23,6 +23,19 @@ var _open := false
 var _showing_map := false
 var _map_viewport: SubViewport
 var _map_camera: Camera3D
+var _main: Node
+var _nav: Node
+var _season_btn: Button
+var _festival_btn: Button
+
+const HUB_DESTS := [
+	{"label": "Bishal Bazaar", "x": -686.3, "z": 707.2},
+	{"label": "Basantapur", "x": -916.0, "z": 642.0},
+	{"label": "Boudhanath", "x": 4533.4, "z": -1280.2},
+	{"label": "Swayambhu", "x": -2523.9, "z": -548.8},
+	{"label": "Pashupati", "x": 3217.8, "z": -50.1},
+	{"label": "Patan", "x": 906.7, "z": 4024.2},
+]
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -32,7 +45,7 @@ func _ready() -> void:
 
 	_map_viewport = SubViewport.new()
 	_map_viewport.size = Vector2i(1024, 1024)
-	_map_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	_map_viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	_map_viewport.world_3d = get_viewport().world_3d
 	add_child(_map_viewport)
 
@@ -50,6 +63,99 @@ func _ready() -> void:
 	%MapBackButton.pressed.connect(_show_menu)
 	%MainMenuButton.pressed.connect(_to_main_menu)
 	%QuitButton.pressed.connect(_quit)
+
+	_map_texture_rect.mouse_filter = Control.MOUSE_FILTER_STOP
+	_map_texture_rect.gui_input.connect(_on_map_gui_input)
+	_build_extra_controls()
+
+func setup_actions(main_node: Node, nav_node: Node) -> void:
+	_main = main_node
+	_nav = nav_node
+	_sync_mode_buttons()
+
+func _sync_mode_buttons() -> void:
+	if _main == null:
+		return
+	if _season_btn and _main.has_method("get_season_name"):
+		_season_btn.text = "Season (F10): %s" % String(_main.call("get_season_name"))
+	if _festival_btn and _main.has_method("get_festival_name"):
+		_festival_btn.text = "Festival: %s" % String(_main.call("get_festival_name"))
+
+func _build_extra_controls() -> void:
+	var vbox := %MenuPanel.get_node_or_null("Center/Panel/VBox") as VBoxContainer
+	if vbox == null:
+		return
+	var lbl := Label.new()
+	lbl.text = "FAST TRAVEL & ATMOSPHERE"
+	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lbl.add_theme_font_size_override("font_size", 12)
+	lbl.add_theme_color_override("font_color", Color(0.85, 0.80, 0.72, 0.7))
+	vbox.add_child(lbl)
+
+	var grid := GridContainer.new()
+	grid.columns = 3
+	grid.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	vbox.add_child(grid)
+	for h in HUB_DESTS:
+		var btn := Button.new()
+		btn.text = String(h["label"])
+		btn.custom_minimum_size = Vector2(100, 32)
+		btn.pressed.connect(_on_fast_travel.bind(float(h["x"]), float(h["z"])))
+		grid.add_child(btn)
+
+	var atmo := HBoxContainer.new()
+	atmo.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	vbox.add_child(atmo)
+	var dusk_btn := Button.new()
+	dusk_btn.text = "Toggle Dusk (F6)"
+	dusk_btn.pressed.connect(func():
+		if _main and _main.has_method("toggle_dusk"):
+			_main.call("toggle_dusk"))
+	atmo.add_child(dusk_btn)
+	var wet_btn := Button.new()
+	wet_btn.text = "Toggle Rain (F7)"
+	wet_btn.pressed.connect(func():
+		if _main and _main.has_method("toggle_wet"):
+			_main.call("toggle_wet"))
+	atmo.add_child(wet_btn)
+
+	var culture := HBoxContainer.new()
+	culture.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	vbox.add_child(culture)
+	_season_btn = Button.new()
+	_season_btn.text = "Season (F10): Autumn"
+	_season_btn.pressed.connect(func():
+		if _main and _main.has_method("cycle_season"):
+			_main.call("cycle_season")
+			_sync_mode_buttons())
+	culture.add_child(_season_btn)
+	_festival_btn = Button.new()
+	_festival_btn.text = "Festival: None"
+	_festival_btn.pressed.connect(func():
+		if _main and _main.has_method("cycle_festival"):
+			_main.call("cycle_festival")
+			_sync_mode_buttons())
+	culture.add_child(_festival_btn)
+
+func _on_fast_travel(x: float, z: float) -> void:
+	if _main and _main.has_method("warp_to"):
+		_main.call("warp_to", x, z)
+	_close()
+
+func _on_map_gui_input(event: InputEvent) -> void:
+	if not (event is InputEventMouseButton):
+		return
+	var mb := event as InputEventMouseButton
+	if mb.button_index == MOUSE_BUTTON_LEFT and mb.pressed and _tracked and _nav and _nav.has_method("set_destination_point"):
+		var sz := _map_texture_rect.size
+		if sz.x <= 1.0 or sz.y <= 1.0:
+			return
+		var u := (mb.position.x / sz.x) - 0.5
+		var v := (mb.position.y / sz.y) - 0.5
+		var wx := _tracked.global_position.x + u * map_meters_across
+		var wz := _tracked.global_position.z + v * map_meters_across
+		_nav.call("set_destination_point", wx, wz, "Map Pin")
+		_close()
 
 ## Called by main.gd whenever control switches between the on-foot player and
 ## the car, so the full map keeps centering on whichever one is active.
@@ -69,12 +175,15 @@ func _unhandled_input(event: InputEvent) -> void:
 func _open_pause() -> void:
 	_open = true
 	visible = true
+	_sync_mode_buttons()
 	_show_menu()
 	get_tree().paused = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 func _close() -> void:
 	_open = false
+	_showing_map = false
+	_map_viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	visible = false
 	get_tree().paused = false
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -83,11 +192,13 @@ func _show_map() -> void:
 	_showing_map = true
 	_menu_panel.visible = false
 	_map_panel.visible = true
+	_map_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 
 func _show_menu() -> void:
 	_showing_map = false
 	_map_panel.visible = false
 	_menu_panel.visible = true
+	_map_viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
 
 func _to_main_menu() -> void:
 	get_tree().paused = false

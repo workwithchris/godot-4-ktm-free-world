@@ -1,47 +1,105 @@
-[gd_scene load_steps=12 format=3 uid="uid://npc_racing_pedestrian"]
+[gd_scene load_steps=16 format=3 uid="uid://npc_racing_pedestrian"]
 
 [ext_resource type="Script" path="res://scripts/npc.gd" id="1"]
 
 [sub_resource type="StandardMaterial3D" id="mat_skin"]
-albedo_color = Color(0.75, 0.58, 0.42, 1)
-roughness = 0.75
+albedo_color = Color(0.74, 0.57, 0.42, 1)
+roughness = 0.76
+
+[sub_resource type="StandardMaterial3D" id="mat_hair"]
+albedo_color = Color(0.11, 0.09, 0.08, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="mat_eye"]
+albedo_color = Color(0.08, 0.07, 0.07, 1)
+roughness = 0.25
 
 [sub_resource type="StandardMaterial3D" id="mat_shirt"]
 albedo_color = Color(0.3, 0.45, 0.6, 1)
-roughness = 0.8
+roughness = 0.82
 
 [sub_resource type="StandardMaterial3D" id="mat_pants"]
 albedo_color = Color(0.22, 0.24, 0.32, 1)
-roughness = 0.85
+roughness = 0.86
 
 [sub_resource type="StandardMaterial3D" id="mat_shoe"]
-albedo_color = Color(0.1, 0.09, 0.1, 1)
-roughness = 0.6
+albedo_color = Color(0.12, 0.11, 0.12, 1)
+roughness = 0.65
 
-[sub_resource type="BoxMesh" id="mesh_head"]
+[sub_resource type="StandardMaterial3D" id="mat_sole"]
+albedo_color = Color(0.84, 0.83, 0.79, 1)
+roughness = 0.82
+
+[sub_resource type="SphereMesh" id="mesh_head"]
 material = SubResource("mat_skin")
-size = Vector3(0.26, 0.28, 0.24)
+radius = 0.115
+height = 0.25
+radial_segments = 12
+rings = 8
 
-[sub_resource type="BoxMesh" id="mesh_torso"]
-material = SubResource("mat_shirt")
-size = Vector3(0.44, 0.54, 0.26)
+[sub_resource type="SphereMesh" id="mesh_hair_cap"]
+material = SubResource("mat_hair")
+radius = 0.121
+height = 0.16
+radial_segments = 12
+rings = 6
 
-[sub_resource type="BoxMesh" id="mesh_arm"]
+[sub_resource type="BoxMesh" id="mesh_hair_back"]
+material = SubResource("mat_hair")
+size = Vector3(0.18, 0.14, 0.06)
+
+[sub_resource type="SphereMesh" id="mesh_eye"]
+material = SubResource("mat_eye")
+radius = 0.015
+height = 0.03
+radial_segments = 8
+rings = 4
+
+[sub_resource type="CylinderMesh" id="mesh_neck"]
+material = SubResource("mat_skin")
+top_radius = 0.052
+bottom_radius = 0.062
+height = 0.10
+radial_segments = 10
+
+[sub_resource type="CylinderMesh" id="mesh_torso"]
 material = SubResource("mat_shirt")
-size = Vector3(0.13, 0.56, 0.15)
+top_radius = 0.185
+bottom_radius = 0.155
+height = 0.54
+radial_segments = 12
+
+[sub_resource type="CylinderMesh" id="mesh_arm"]
+material = SubResource("mat_shirt")
+top_radius = 0.054
+bottom_radius = 0.042
+height = 0.48
+radial_segments = 10
 
 [sub_resource type="SphereMesh" id="mesh_hand"]
 material = SubResource("mat_skin")
-radius = 0.075
-height = 0.15
+radius = 0.048
+height = 0.11
+radial_segments = 8
+rings = 5
 
-[sub_resource type="BoxMesh" id="mesh_leg"]
+[sub_resource type="CylinderMesh" id="mesh_leg"]
 material = SubResource("mat_pants")
-size = Vector3(0.16, 0.8, 0.19)
+top_radius = 0.076
+bottom_radius = 0.056
+height = 0.76
+radial_segments = 10
 
-[sub_resource type="BoxMesh" id="mesh_foot"]
+[sub_resource type="CapsuleMesh" id="mesh_foot"]
 material = SubResource("mat_shoe")
-size = Vector3(0.18, 0.1, 0.26)
+radius = 0.056
+height = 0.22
+radial_segments = 8
+rings = 4
+
+[sub_resource type="BoxMesh" id="mesh_sole"]
+material = SubResource("mat_sole")
+size = Vector3(0.11, 0.032, 0.22)
 
 [sub_resource type="CapsuleShape3D" id="shape_body"]
 radius = 0.28
@@ -55,60 +113,88 @@ unique_name_in_owner = true
 
 [node name="Torso" type="MeshInstance3D" parent="Rig"]
 unique_name_in_owner = true
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.68, 0, 1.13, 0)
 mesh = SubResource("mesh_torso")
 
+[node name="Neck" type="MeshInstance3D" parent="Rig"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.44, 0)
+mesh = SubResource("mesh_neck")
+
 [node name="Head" type="MeshInstance3D" parent="Rig"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.59, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.58, 0)
 mesh = SubResource("mesh_head")
+
+[node name="Hair" type="MeshInstance3D" parent="Rig/Head"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.055, 0.01)
+mesh = SubResource("mesh_hair_cap")
+
+[node name="HairBack" type="MeshInstance3D" parent="Rig/Head"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.015, 0.078)
+mesh = SubResource("mesh_hair_back")
+
+[node name="EyeL" type="MeshInstance3D" parent="Rig/Head"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.042, 0.012, -0.105)
+mesh = SubResource("mesh_eye")
+
+[node name="EyeR" type="MeshInstance3D" parent="Rig/Head"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.042, 0.012, -0.105)
+mesh = SubResource("mesh_eye")
 
 [node name="ArmL" type="Node3D" parent="Rig"]
 unique_name_in_owner = true
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.29, 1.4, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.22, 1.37, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Rig/ArmL"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.28, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.24, 0)
 mesh = SubResource("mesh_arm")
 
 [node name="Hand" type="MeshInstance3D" parent="Rig/ArmL"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.58, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.51, 0)
 mesh = SubResource("mesh_hand")
 
 [node name="ArmR" type="Node3D" parent="Rig"]
 unique_name_in_owner = true
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.29, 1.4, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.22, 1.37, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Rig/ArmR"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.28, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.24, 0)
 mesh = SubResource("mesh_arm")
 
 [node name="Hand" type="MeshInstance3D" parent="Rig/ArmR"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.58, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.51, 0)
 mesh = SubResource("mesh_hand")
 
 [node name="LegL" type="Node3D" parent="Rig"]
 unique_name_in_owner = true
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.11, 0.88, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.095, 0.86, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Rig/LegL"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.4, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.38, 0)
 mesh = SubResource("mesh_leg")
 
 [node name="Foot" type="MeshInstance3D" parent="Rig/LegL"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.83, 0.05)
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, -0.785, -0.04)
 mesh = SubResource("mesh_foot")
+
+[node name="Sole" type="MeshInstance3D" parent="Rig/LegL"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.832, -0.04)
+mesh = SubResource("mesh_sole")
 
 [node name="LegR" type="Node3D" parent="Rig"]
 unique_name_in_owner = true
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.11, 0.88, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.095, 0.86, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Rig/LegR"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.4, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.38, 0)
 mesh = SubResource("mesh_leg")
 
 [node name="Foot" type="MeshInstance3D" parent="Rig/LegR"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.83, 0.05)
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, -0.785, -0.04)
 mesh = SubResource("mesh_foot")
+
+[node name="Sole" type="MeshInstance3D" parent="Rig/LegR"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.832, -0.04)
+mesh = SubResource("mesh_sole")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.825, 0)

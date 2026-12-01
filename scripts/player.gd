@@ -9,7 +9,9 @@ extends CharacterBody3D
 ## cycle driven by ground speed, the same "procedural walk" trick used for
 ## the car's wheels having no engine model behind them.
 
-@export var speed := 5.0
+@export var speed := 4.8
+@export var sprint_speed := 7.6
+@export var stroll_speed := 2.3
 @export var jump_velocity := 6.0
 @export var gravity := 18.0
 @export var turn_speed := 10.0
@@ -33,6 +35,19 @@ extends CharacterBody3D
 @onready var _arm_r: Node3D = %ArmR
 
 var _gait_phase := 0.0
+var _step_audio: AudioStreamPlayer3D
+var _prev_swing := 0.0
+var _is_sprinting := false
+var _dust_mmi: MultiMeshInstance3D
+var _dust_data: Array = []
+var _dust_next := 0
+var _dust_wet := false
+
+func is_sprinting() -> bool:
+	return _is_sprinting
+
+func set_wet(w: bool) -> void:
+	_dust_wet = w
 
 ## Toggled by main.gd: false while the player is riding in the car, so the
 ## body neither processes input nor sits there as a solid obstacle.
@@ -48,12 +63,75 @@ var active := true:
 
 func _ready() -> void:
 	active = active
+	const STEP_PATH := "res://assets/audio/footstep.wav"
+	if ResourceLoader.exists(STEP_PATH):
+		var s := load(STEP_PATH) as AudioStream
+		if s:
+			_step_audio = AudioStreamPlayer3D.new()
+			_step_audio.stream = s
+			_step_audio.volume_db = -12.0
+			add_child(_step_audio)
+	_init_foot_dust()
+
+func _init_foot_dust() -> void:
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+	mat.albedo_color = Color(0.76, 0.69, 0.58, 0.24)
+	var puff := SphereMesh.new()
+	puff.radius = 0.18; puff.height = 0.26; puff.radial_segments = 6; puff.rings = 4
+	puff.material = mat
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = puff
+	mm.instance_count = 32
+	for i in range(32):
+		_dust_data.append({"pos": Vector3(0, -500, 0), "vel": Vector3.ZERO, "age": 1.0})
+		mm.set_instance_transform(i, Transform3D(Basis().scaled(Vector3.ZERO), Vector3(0, -500, 0)))
+	_dust_mmi = MultiMeshInstance3D.new()
+	_dust_mmi.name = "FootDust"
+	_dust_mmi.multimesh = mm
+	_dust_mmi.top_level = true
+	_dust_mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(_dust_mmi)
+
+func _emit_dust(sprint: bool) -> void:
+	if _dust_wet or _dust_data.is_empty():
+		return
+	var count := 2 if sprint else 1
+	for k in range(count):
+		var d: Dictionary = _dust_data[_dust_next]
+		_dust_next = (_dust_next + 1) % _dust_data.size()
+		d["pos"] = global_position + Vector3(randf_range(-0.16, 0.16), 0.08, randf_range(-0.16, 0.16))
+		d["vel"] = Vector3(randf_range(-0.35, 0.35), randf_range(0.25, 0.55), randf_range(-0.35, 0.35))
+		d["age"] = 0.0
+
+func _update_dust(delta: float) -> void:
+	if _dust_mmi == null or _dust_mmi.multimesh == null:
+		return
+	var mm := _dust_mmi.multimesh
+	for i in range(_dust_data.size()):
+		var d: Dictionary = _dust_data[i]
+		var age := float(d["age"])
+		if age >= 1.0:
+			mm.set_instance_transform(i, Transform3D(Basis().scaled(Vector3.ZERO), Vector3(0, -500, 0)))
+			continue
+		age = minf(1.0, age + delta * 1.15)
+		d["age"] = age
+		var p: Vector3 = d["pos"] + (d["vel"] as Vector3) * delta
+		d["pos"] = p
+		var sc := sin(age * PI) * 1.35
+		mm.set_instance_transform(i, Transform3D(Basis().scaled(Vector3.ONE * sc), p))
 
 func _physics_process(delta: float) -> void:
 	var input_dir := Vector2(
 		Input.get_axis("move_left", "move_right"),
 		Input.get_axis("move_forward", "move_back")
 	)
+	var searching := get_viewport().gui_get_focus_owner() is LineEdit
+	if searching:
+		input_dir = Vector2.ZERO
 	if input_dir.length() > 1.0:
 		input_dir = input_dir.normalized()
 
@@ -74,27 +152,32 @@ func _physics_process(delta: float) -> void:
 	if is_on_floor():
 		if velocity.y < 0.0:
 			velocity.y = -1.0
-		if Input.is_action_just_pressed("jump"):
+		if not searching and Input.is_action_just_pressed("jump"):
 			velocity.y = jump_velocity
 	else:
 		velocity.y -= gravity * delta
 
-	velocity.x = move_dir.x * speed
-	velocity.z = move_dir.z * speed
+	var cur_speed := speed
+	var want_sprint := not searching and Input.is_key_pressed(KEY_SHIFT)
+	var want_stroll := not searching and Input.is_key_pressed(KEY_ALT)
+	if want_sprint and move_dir.length_squared() > 0.01:
+		cur_speed = sprint_speed
+		_is_sprinting = true
+	elif want_stroll:
+		cur_speed = stroll_speed
+		_is_sprinting = false
+	else:
+		_is_sprinting = false
+
+	velocity.x = move_dir.x * cur_speed
+	velocity.z = move_dir.z * cur_speed
 	move_and_slide()
 
 	if move_dir.length_squared() > 0.0001:
-		_face(move_dir, delta)
+		MathUtils.face_dir(self, move_dir, turn_speed, delta)
 
 	_animate(delta)
-
-func _face(dir: Vector3, delta: float) -> void:
-	var z_axis := -dir.normalized()
-	var x_axis := Vector3.UP.cross(z_axis).normalized()
-	var target_basis := Basis(x_axis, Vector3.UP, z_axis)
-	var cur := global_transform.basis.orthonormalized()
-	var q := cur.get_rotation_quaternion().slerp(target_basis.get_rotation_quaternion(), clampf(turn_speed * delta, 0.0, 1.0))
-	global_transform.basis = Basis(q).scaled(global_transform.basis.get_scale())
+	_update_dust(delta)
 
 ## Drives the limb pivots each frame: a sine-wave stride while grounded and
 ## moving, a settled idle pose at rest, and a tucked pose in the air.
@@ -113,10 +196,18 @@ func _animate(delta: float) -> void:
 	if speed_xz > 0.15:
 		_gait_phase += delta * speed_xz * stride_rate
 		var swing := sin(_gait_phase)
-		_leg_l.rotation.x = swing * deg_to_rad(leg_swing_deg)
-		_leg_r.rotation.x = -swing * deg_to_rad(leg_swing_deg)
-		_arm_l.rotation.x = -swing * deg_to_rad(arm_swing_deg)
-		_arm_r.rotation.x = swing * deg_to_rad(arm_swing_deg)
+		if (_prev_swing <= 0.0 and swing > 0.0) or (_prev_swing >= 0.0 and swing < 0.0):
+			if _step_audio:
+				_step_audio.pitch_scale = randf_range(0.92, 1.08)
+				_step_audio.play()
+			_emit_dust(_is_sprinting)
+		_prev_swing = swing
+		var amp := 1.15 if _is_sprinting else 1.0
+		_leg_l.rotation.x = swing * deg_to_rad(leg_swing_deg * amp)
+		_leg_r.rotation.x = -swing * deg_to_rad(leg_swing_deg * amp)
+		_arm_l.rotation.x = -swing * deg_to_rad(arm_swing_deg * amp)
+		_arm_r.rotation.x = swing * deg_to_rad(arm_swing_deg * amp)
+		_rig.rotation.x = lerpf(_rig.rotation.x, -0.09 if _is_sprinting else -0.02, t)
 		_rig.position.y = absf(cos(_gait_phase)) * bob_amount
 	else:
 		_gait_phase = 0.0
@@ -124,4 +215,5 @@ func _animate(delta: float) -> void:
 		_leg_r.rotation.x = lerp_angle(_leg_r.rotation.x, 0.0, t)
 		_arm_l.rotation.x = lerp_angle(_arm_l.rotation.x, 0.0, t)
 		_arm_r.rotation.x = lerp_angle(_arm_r.rotation.x, 0.0, t)
+		_rig.rotation.x = lerpf(_rig.rotation.x, 0.0, t)
 		_rig.position.y = lerpf(_rig.position.y, 0.0, t)

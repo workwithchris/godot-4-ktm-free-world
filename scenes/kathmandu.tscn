@@ -1,4 +1,4 @@
-[gd_scene load_steps=15 format=3 uid="uid://racing_kathmandu_world"]
+[gd_scene load_steps=16 format=3 uid="uid://racing_kathmandu_world"]
 
 [ext_resource type="PackedScene" path="res://scenes/car.tscn" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="13"]
@@ -12,15 +12,16 @@
 [ext_resource type="Script" path="res://scripts/speed_blur.gd" id="11"]
 [ext_resource type="Shader" path="res://shaders/speed_blur.gdshader" id="12"]
 [ext_resource type="PackedScene" path="res://scenes/pause_menu.tscn" id="14"]
+[ext_resource type="Script" path="res://scripts/valley_hud.gd" id="15"]
 
 [sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
-sky_top_color = Color(0.38, 0.42, 0.48, 1)
-sky_horizon_color = Color(0.72, 0.62, 0.52, 1)
-sky_curve = 0.15
-sun_angle_max = 4.0
-sun_curve = 0.1
-ground_bottom_color = Color(0.3, 0.28, 0.26, 1)
-ground_horizon_color = Color(0.68, 0.6, 0.5, 1)
+sky_top_color = Color(0.31, 0.53, 0.66, 1)
+sky_horizon_color = Color(0.86, 0.84, 0.76, 1)
+sky_curve = 0.26
+sun_angle_max = 3.0
+sun_curve = 0.12
+ground_bottom_color = Color(0.28, 0.30, 0.26, 1)
+ground_horizon_color = Color(0.72, 0.80, 0.84, 1)
 
 [sub_resource type="Sky" id="sky"]
 sky_material = SubResource("sky_mat")
@@ -28,36 +29,38 @@ sky_material = SubResource("sky_mat")
 [sub_resource type="Environment" id="env"]
 background_mode = 2
 sky = SubResource("sky")
-ambient_light_source = 3
-ambient_light_energy = 0.6
-tonemap_mode = 4
-tonemap_exposure = 1.0
-tonemap_white = 1.0
+ambient_light_source = 2
+ambient_light_color = Color(0.82, 0.87, 0.92, 1)
+ambient_light_sky_contribution = 0.42
+ambient_light_energy = 0.62
+tonemap_mode = 3
+tonemap_exposure = 0.90
+tonemap_white = 2.0
 adjustment_enabled = true
 adjustment_brightness = 1.0
-adjustment_contrast = 1.18
-adjustment_saturation = 0.72
+adjustment_contrast = 1.07
+adjustment_saturation = 1.0
 ssao_enabled = true
-ssao_radius = 2.2
-ssao_intensity = 2.2
-ssao_power = 1.5
-ssil_enabled = true
+ssao_radius = 1.35
+ssao_intensity = 0.95
+ssao_power = 1.15
+ssil_enabled = false
 ssil_radius = 4.0
 ssil_intensity = 1.6
 ssr_enabled = false
-glow_enabled = false
+glow_enabled = true
 glow_blend_mode = 1
-glow_intensity = 0.55
-glow_bloom = 0.05
-glow_hdr_threshold = 1.0
+glow_intensity = 0.48
+glow_bloom = 0.12
+glow_hdr_threshold = 0.88
 glow_hdr_scale = 2.0
-fog_enabled = false
-fog_light_color = Color(0.62, 0.56, 0.5, 1)
+fog_enabled = true
+fog_light_color = Color(0.77, 0.85, 0.90, 1)
 fog_light_energy = 1.0
-fog_sun_scatter = 0.15
-fog_density = 0.0007
-fog_aerial_perspective = 0.12
-fog_sky_affect = 0.25
+fog_sun_scatter = 0.12
+fog_density = 0.00024
+fog_aerial_perspective = 0.10
+fog_sky_affect = 0.15
 volumetric_fog_enabled = false
 volumetric_fog_density = 0.006
 volumetric_fog_albedo = Color(0.75, 0.7, 0.62, 1)
@@ -69,9 +72,7 @@ volumetric_fog_sky_affect = 1.0
 
 [sub_resource type="CameraAttributesPractical" id="cam_attr"]
 dof_blur_far_enabled = false
-auto_exposure_enabled = true
-auto_exposure_speed = 1.5
-auto_exposure_scale = 0.5
+auto_exposure_enabled = false
 
 [sub_resource type="ShaderMaterial" id="blur_mat"]
 shader = ExtResource("12")
@@ -84,20 +85,20 @@ environment = SubResource("env")
 
 [node name="Sun" type="DirectionalLight3D" parent="."]
 position = Vector3(0, 60, 0)
-rotation_degrees = Vector3(-15, -50, 0)
-light_color = Color(1.0, 0.82, 0.62, 1)
-light_energy = 1.4
+rotation_degrees = Vector3(-37, 58, 0)
+light_color = Color(1.0, 0.88, 0.72, 1)
+light_energy = 1.12
 light_volumetric_fog_energy = 1.0
 shadow_enabled = true
-shadow_bias = 0.03
-shadow_normal_bias = 1.5
+shadow_bias = 0.12
+shadow_normal_bias = 1.1
 shadow_blur = 1.5
 directional_shadow_mode = 2
 directional_shadow_split_1 = 0.05
 directional_shadow_split_2 = 0.15
 directional_shadow_split_3 = 0.4
 directional_shadow_blend_splits = true
-directional_shadow_max_distance = 400.0
+directional_shadow_max_distance = 210.0
 directional_shadow_fade_start = 0.85
 
 [node name="Map" type="Node3D" parent="."]
@@ -117,7 +118,7 @@ camera_path = NodePath("../ChaseCamera")
 
 [node name="ChaseCamera" type="Camera3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 10)
-far = 2000.0
+far = 3500.0
 attributes = SubResource("cam_attr")
 script = ExtResource("3")
 target_path = NodePath("../Player")
@@ -125,49 +126,11 @@ target_path = NodePath("../Player")
 
 
 [node name="HUD" type="CanvasLayer" parent="."]
-
-[node name="SpeedLabel" type="Label" parent="HUD"]
-offset_left = 20.0
-offset_top = 14.0
-offset_right = 320.0
-offset_bottom = 60.0
-theme_override_font_sizes/font_size = 34
-text = "On foot"
-
-[node name="HelpLabel" type="Label" parent="HUD"]
-offset_left = 20.0
-offset_top = 62.0
-offset_right = 460.0
-offset_bottom = 172.0
-theme_override_font_sizes/font_size = 16
-text = "Central Kathmandu (real OpenStreetMap roads)
-On foot: W A S D / arrows = walk, Space = jump
-E = get in / out of the car
-Driving: W / Up = accelerate, S / Down = brake, A D = steer, R = reset
-ESC = pause menu / full map
-Search a place above, then follow the arrow / beacon"
-
-[node name="PromptLabel" type="Label" parent="HUD"]
-anchor_left = 0.5
-anchor_right = 0.5
-anchor_top = 1.0
-anchor_bottom = 1.0
-offset_left = -240.0
-offset_right = 240.0
-offset_top = -74.0
-offset_bottom = -34.0
-grow_horizontal = 2
-grow_vertical = 0
-horizontal_alignment = 1
-theme_override_font_sizes/font_size = 22
-theme_override_colors/font_color = Color(1.0, 0.85, 0.2, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 0.6)
-theme_override_constants/outline_size = 4
-text = ""
-
-
+layer = 2
+script = ExtResource("15")
 
 [node name="Navigation" type="CanvasLayer" parent="."]
+layer = 3
 script = ExtResource("6")
 car_path = NodePath("../Car")
 world_root_path = NodePath("..")

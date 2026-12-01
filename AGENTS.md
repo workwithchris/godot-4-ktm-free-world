@@ -1,3 +1,39 @@
+# Working style
+
+## Before changing code
+- Read the relevant files first. Never guess what code does.
+- Search the project for existing functions and patterns before writing new ones.
+- For tasks with more than 2 steps, show a short plan and wait for my approval.
+- If the request is unclear and a wrong guess would be costly, ask one question.
+
+## While working
+- Keep a todo list and update it as you finish each step.
+- Make small, focused changes. Do not refactor unrelated code.
+- Follow the existing code style, naming and folder structure.
+- When debugging, find the root cause. Never hide errors or weaken tests to pass.
+- If the same fix fails twice, stop, explain what you learned, and suggest another approach.
+
+## Before saying "done"
+- Run the project's tests, lint and build if they exist.
+- Review your own diff.
+- Say clearly if something could not be run or checked.
+
+## Safety
+- Ask before deleting files, installing packages, or changing databases.
+- Ask before running git commit, push, reset, rebase, or any command that discards work.
+- Never print, edit or commit secrets, API keys or .env values.
+
+## Replies
+- Keep them short: what changed, what was checked, what is left.
+
+# Project
+- Tech stack: Godot 4.3+ (GDScript, Forward Plus), Python 3 (`tools/` data generation scripts)
+- Install: none found (requires Godot 4.3+ standard non-.NET build)
+- Run: `godot --path .` (or `godot --headless --quit-after 120 --path .` for headless sanity; `godot --headless --editor --quit-after 300 --path .` to reimport assets)
+- Test: none found (manual verification in-engine; headless sanity via `godot --headless --quit-after 120 --path .`)
+- Lint / build: none found
+- Important folders: `scenes/`, `scripts/`, `shaders/`, `assets/`, `data/`, `tools/`
+
 # Racing — Godot 4 agent guide
 
 ## Run
@@ -14,10 +50,15 @@ macOS: no `timeout` command — use `--quit-after <frames>`.
 
 | Scene | What | Entry |
 |---|---|---|
-| `scenes/kathmandu.tscn` | Real Kathmandu city (main game) | `project.godot` sets this as main |
+| `scenes/main_menu.tscn` | Title screen → loading screen | `project.godot` sets this as main |
+| `scenes/loading_screen.tscn` | Threaded loader for `kathmandu.tscn` | Launched by `main_menu.tscn` |
+| `scenes/kathmandu.tscn` | Real Kathmandu Valley (streamed chunks) | Main gameplay scene |
 | `scenes/main.tscn` | Procedural curved test track via `track_builder.gd` | Separate, not the default |
 | `scenes/car.tscn` | Shared `VehicleBody3D` car | Used by both |
-| `scenes/npc.tscn` | Capsule pedestrian used by `kathmandu_map.gd` | Spawned along road curbs |
+| `scenes/player.tscn` | On-foot `CharacterBody3D` player | Spawned in `kathmandu.tscn` |
+| `scenes/npc.tscn` | Pedestrian used by `kathmandu_map.gd` | Spawned along sidewalks/curbs |
+| `scenes/traffic_car.tscn` | Ambient traffic vehicle | Spawned along road lanes |
+| `scenes/pause_menu.tscn` | Pause overlay + full-screen ortho map | Instanced in `kathmandu.tscn` |
 
 README is stale — it says `main.tscn` is the main scene. It's not. Trust `project.godot`.
 
@@ -45,11 +86,13 @@ Overpass mirrors + retries built in; the map fetch is slow (elevation API calls)
 
 ## What exists
 
-- Real Kathmandu city from OSM: 2281 roads w/ lane markings + curbs, 46069 extruded buildings w/ window texture, 6289 tree billboards, 251 park green patches
-- Place search (`navigation.gd`) — 5000 POIs, straight-line HUD arrow + beacon (no routing)
-- Minimap (`minimap.gd`) — SubViewport orthographic, north-up, rotating car marker
-- Car auto-pauses when typing in search box (`LineEdit` focus check in `_physics_process`)
-- Pedestrian NPCs (`npc.gd` / `npc.tscn`) — spawned on wider-road curbs, walk back and forth along sidewalks
+- Real Kathmandu Valley from OSM + SRTM, streamed per ~1 km chunk (`data/chunks/*.json`, `data/terrain.json`, `data/manifest.json`)
+- On-foot player (`player.gd`) + `VehicleBody3D` car (`car.gd`), toggleable with `E`
+- Place search (`navigation.gd`) — 5000 POIs (`data/places.json`), `Tab`/`/` to focus search, straight-line HUD arrow + beacon + clear button
+- Minimap (`minimap.gd`) — SubViewport orthographic, north-up, tracks active player/car
+- Pause menu (`pause_menu.gd`) — `Esc` to pause, full-screen ortho map, Main Menu, Quit
+- Ambient pedestrian NPCs (`npc.gd`) and lane-following traffic (`traffic_car.gd`)
+- Atmosphere toggles: `F6` dusk/day lighting + lit windows, `F7` wet/dry roads
 
 ## Limitations (don't expect working)
 

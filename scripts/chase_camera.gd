@@ -45,10 +45,20 @@ extends Camera3D
 
 var _target: Node3D
 var _follow_facing := true
+var _aerial := false
+
+func toggle_aerial() -> bool:
+	_aerial = not _aerial
+	if _aerial:
+		_pitch = 0.62
+	else:
+		_pitch = 0.09 if _follow_facing else 0.02
+	return _aerial
 var _yaw := 0.0           # absolute yaw, used directly when not follow_facing
 var _yaw_offset := 0.0    # orbit offset from the target's heading, used when follow_facing
 var _pitch := 0.15        # radians, absolute
 var _idle_time := 0.0
+var _smoothed_offset := Vector3.ZERO
 
 func _ready() -> void:
 	if target_path:
@@ -68,12 +78,14 @@ func set_target(node: Node3D, cam_distance: float, cam_height: float, cam_look_h
 	look_height = cam_look_height
 	_follow_facing = follow_facing
 	_yaw_offset = 0.0
+	_idle_time = 0.0
+	_pitch = 0.09 if follow_facing else 0.02
+	fov = 67.0 if follow_facing else 66.0
 	if _target:
 		_yaw = _facing_yaw(_target)
-		var horiz := cos(_pitch)
-		var dir := Vector3(sin(_yaw) * horiz, sin(_pitch), cos(_yaw) * horiz)
-		global_position = _target.global_position + dir * distance + Vector3.UP * height
-		look_at(_target.global_position + Vector3.UP * look_height, Vector3.UP)
+		_smoothed_offset = _orbit_offset(_yaw)
+		global_position = _target.global_position + _smoothed_offset
+		look_at(_look_point(_yaw), Vector3.UP)
 
 ## The target's backward direction flattened to the horizontal plane (so a
 ## bumpy/banked chassis doesn't drag the camera's reference frame with it).
@@ -96,6 +108,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		_pitch = clampf(_pitch - event.relative.y * mouse_sensitivity,
 				deg_to_rad(min_pitch_deg), deg_to_rad(max_pitch_deg))
 		_idle_time = 0.0
+	elif event is InputEventMouseButton and event.pressed and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		var mb := event as InputEventMouseButton
+		if mb.button_index == MOUSE_BUTTON_WHEEL_UP:
+			distance = maxf(2.2, distance * 0.88)
+		elif mb.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			distance = minf(68.0, distance * 1.14)
 
 func _physics_process(delta: float) -> void:
 	if _target == null:
@@ -110,9 +128,34 @@ func _physics_process(delta: float) -> void:
 	else:
 		yaw = _yaw
 
-	var horiz := cos(_pitch)
-	var dir := Vector3(sin(yaw) * horiz, sin(_pitch), cos(yaw) * horiz)
-	var desired := _target.global_position + dir * distance + Vector3.UP * height
+	_smoothed_offset = _smoothed_offset.lerp(_orbit_offset(yaw), 1.0 - exp(-follow_speed * delta))
+	var focus := _target.global_position + Vector3.UP * look_height
+	var desired := _target.global_position + _smoothed_offset
+	var back := (desired - focus).normalized()
+	var query := PhysicsRayQueryParameters3D.create(focus, desired + back * 0.25, 1)
+	if _target is CollisionObject3D:
+		query.exclude = [_target.get_rid()]
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	if not hit.is_empty():
+		var hit_point: Vector3 = hit["position"]
+		desired = focus + back * maxf(0.12, hit_point.distance_to(focus) - 0.25)
+	global_position = desired
+	look_at(_look_point(yaw), Vector3.UP)
+	if _follow_facing and _target is VehicleBody3D:
+		var speed_ratio := clampf(_target.linear_velocity.length() / 30.0, 0.0, 1.0)
+		fov = lerpf(fov, 67.0 + speed_ratio * 8.0, 1.0 - exp(-delta * 3.0))
+	elif _target and _target.has_method("is_sprinting"):
+		var sprinting := bool(_target.call("is_sprinting"))
+		fov = lerpf(fov, 71.0 if sprinting else 65.0, 1.0 - exp(-delta * 5.0))
 
-	global_position = global_position.lerp(desired, clampf(follow_speed * delta, 0.0, 1.0))
-	look_at(_target.global_position + Vector3.UP * look_height, Vector3.UP)
+func _orbit_offset(yaw: float) -> Vector3:
+	var horiz := cos(_pitch)
+	var orbit := Vector3(sin(yaw) * horiz, sin(_pitch), cos(yaw) * horiz)
+	if _target and _aerial:
+		return orbit * 92.0 + Vector3.UP * 58.0
+	var shoulder := Vector3(cos(yaw), 0.0, -sin(yaw)) * (0.0 if _follow_facing else 0.58)
+	return orbit * distance + Vector3.UP * height + shoulder
+
+func _look_point(yaw: float) -> Vector3:
+	var shoulder := Vector3(cos(yaw), 0.0, -sin(yaw)) * (0.0 if _follow_facing else 0.52)
+	return _target.global_position + Vector3.UP * look_height + shoulder

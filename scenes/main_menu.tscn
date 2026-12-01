@@ -1,68 +1,197 @@
-[gd_scene load_steps=8 format=3 uid="uid://racing_main_menu"]
+[gd_scene load_steps=20 format=3 uid="uid://racing_main_menu"]
 
 [ext_resource type="Script" path="res://scripts/main_menu.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/bg_main_menu.jpg" id="2"]
+[ext_resource type="FontFile" path="res://assets/fonts/din_condensed_bold.ttf" id="3"]
+[ext_resource type="FontFile" path="res://assets/fonts/din_alternate_bold.ttf" id="4"]
+[ext_resource type="FontFile" path="res://assets/fonts/arial.ttf" id="5"]
 
-[sub_resource type="Gradient" id="grad_bg"]
-offsets = PackedFloat32Array(0, 0.55, 1)
-colors = PackedColorArray(0.05, 0.06, 0.09, 1, 0.22, 0.15, 0.19, 1, 0.55, 0.3, 0.22, 1)
+[sub_resource type="Gradient" id="grad_left_scrim"]
+offsets = PackedFloat32Array(0, 0.38, 0.72, 1)
+colors = PackedColorArray(0.045, 0.03, 0.075, 0.94, 0.055, 0.035, 0.085, 0.76, 0.04, 0.03, 0.065, 0.28, 0.03, 0.025, 0.05, 0.12)
 
-[sub_resource type="GradientTexture2D" id="tex_bg"]
-gradient = SubResource("grad_bg")
-fill_to = Vector2(0, 1)
+[sub_resource type="GradientTexture2D" id="tex_left_scrim"]
+gradient = SubResource("grad_left_scrim")
+fill_from = Vector2(0, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="Gradient" id="grad_bottom_scrim"]
+offsets = PackedFloat32Array(0, 0.62, 1)
+colors = PackedColorArray(0.04, 0.025, 0.065, 0.25, 0.04, 0.025, 0.065, 0.0, 0.035, 0.025, 0.06, 0.9)
+
+[sub_resource type="GradientTexture2D" id="tex_bottom_scrim"]
+gradient = SubResource("grad_bottom_scrim")
+fill_from = Vector2(0.5, 0)
+fill_to = Vector2(0.5, 1)
+
+[sub_resource type="StyleBoxFlat" id="style_badge"]
+bg_color = Color(0.06, 0.04, 0.09, 0.72)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1.0, 0.42, 0.56, 0.4)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+content_margin_left = 12.0
+content_margin_top = 6.0
+content_margin_right = 12.0
+content_margin_bottom = 6.0
 
 [sub_resource type="StyleBoxFlat" id="style_play_normal"]
-bg_color = Color(0.74, 0.3, 0.23, 1)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_left = 8
-corner_radius_bottom_right = 8
-content_margin_left = 24.0
-content_margin_right = 24.0
+bg_color = Color(0.97, 0.95, 0.94, 0.96)
+border_width_left = 4
+border_width_top = 0
+border_width_right = 0
+border_width_bottom = 0
+border_color = Color(1.0, 0.36, 0.52, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+content_margin_left = 26.0
 content_margin_top = 14.0
+content_margin_right = 26.0
 content_margin_bottom = 14.0
+shadow_color = Color(0, 0, 0, 0.4)
+shadow_size = 12
+shadow_offset = Vector2(0, 4)
 
 [sub_resource type="StyleBoxFlat" id="style_play_hover"]
-bg_color = Color(0.84, 0.36, 0.27, 1)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_left = 8
-corner_radius_bottom_right = 8
-content_margin_left = 24.0
-content_margin_right = 24.0
+bg_color = Color(1.0, 0.36, 0.52, 1)
+border_width_left = 4
+border_width_top = 0
+border_width_right = 0
+border_width_bottom = 0
+border_color = Color(1.0, 0.8, 0.35, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+content_margin_left = 26.0
 content_margin_top = 14.0
+content_margin_right = 26.0
 content_margin_bottom = 14.0
+shadow_color = Color(1.0, 0.36, 0.52, 0.45)
+shadow_size = 18
+shadow_offset = Vector2(0, 4)
 
 [sub_resource type="StyleBoxFlat" id="style_quit_normal"]
-bg_color = Color(1, 1, 1, 0)
-border_width_left = 2
-border_width_right = 2
-border_width_top = 2
-border_width_bottom = 2
-border_color = Color(0.85, 0.8, 0.72, 0.5)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_left = 8
-corner_radius_bottom_right = 8
-content_margin_left = 24.0
-content_margin_right = 24.0
+bg_color = Color(0.06, 0.04, 0.1, 0.68)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 1, 1, 0.2)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+content_margin_left = 26.0
 content_margin_top = 12.0
+content_margin_right = 26.0
 content_margin_bottom = 12.0
 
 [sub_resource type="StyleBoxFlat" id="style_quit_hover"]
-bg_color = Color(1, 1, 1, 0.08)
-border_width_left = 2
-border_width_right = 2
-border_width_top = 2
+bg_color = Color(0.14, 0.09, 0.2, 0.88)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1.0, 0.42, 0.56, 0.78)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+content_margin_left = 26.0
+content_margin_top = 12.0
+content_margin_right = 26.0
+content_margin_bottom = 12.0
+
+[sub_resource type="StyleBoxFlat" id="style_controls_card"]
+bg_color = Color(0.05, 0.035, 0.08, 0.76)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 1, 1, 0.12)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+content_margin_left = 16.0
+content_margin_top = 10.0
+content_margin_right = 16.0
+content_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxFlat" id="style_keycap"]
+bg_color = Color(0.18, 0.12, 0.24, 0.92)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
 border_width_bottom = 2
-border_color = Color(0.9, 0.85, 0.78, 0.8)
+border_color = Color(1.0, 0.45, 0.58, 0.45)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+content_margin_left = 8.0
+content_margin_top = 3.0
+content_margin_right = 8.0
+content_margin_bottom = 3.0
+
+[sub_resource type="StyleBoxFlat" id="style_options_panel"]
+bg_color = Color(0.045, 0.03, 0.085, 0.92)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1.0, 0.42, 0.56, 0.4)
 corner_radius_top_left = 8
 corner_radius_top_right = 8
-corner_radius_bottom_left = 8
 corner_radius_bottom_right = 8
-content_margin_left = 24.0
-content_margin_right = 24.0
-content_margin_top = 12.0
-content_margin_bottom = 12.0
+corner_radius_bottom_left = 8
+content_margin_left = 26.0
+content_margin_top = 24.0
+content_margin_right = 26.0
+content_margin_bottom = 24.0
+shadow_color = Color(0, 0, 0, 0.55)
+shadow_size = 24
+shadow_offset = Vector2(0, 8)
+
+[sub_resource type="StyleBoxFlat" id="style_toggle_normal"]
+bg_color = Color(0.11, 0.08, 0.17, 0.92)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 1, 1, 0.18)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+content_margin_left = 14.0
+content_margin_top = 8.0
+content_margin_right = 14.0
+content_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxFlat" id="style_toggle_hover"]
+bg_color = Color(0.22, 0.13, 0.28, 0.98)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1.0, 0.42, 0.56, 0.85)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+content_margin_left = 14.0
+content_margin_top = 8.0
+content_margin_right = 14.0
+content_margin_bottom = 8.0
 
 [node name="MainMenu" type="Control"]
 anchor_right = 1.0
@@ -71,88 +200,439 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1")
 
-[node name="Background" type="TextureRect" parent="."]
+[node name="Backdrop" type="Control" parent="."]
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-texture = SubResource("tex_bg")
+clip_contents = true
+
+[node name="Background" type="TextureRect" parent="Backdrop"]
+unique_name_in_owner = true
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -24.0
+offset_top = -16.0
+offset_right = 24.0
+offset_bottom = 16.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("2")
 expand_mode = 1
-stretch_mode = 1
+stretch_mode = 6
 
-[node name="Center" type="CenterContainer" parent="."]
+[node name="LeftScrim" type="TextureRect" parent="."]
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("tex_left_scrim")
+expand_mode = 1
+stretch_mode = 0
 
-[node name="VBox" type="VBoxContainer" parent="Center"]
-alignment = 1
-theme_override_constants/separation = 6
+[node name="BottomScrim" type="TextureRect" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("tex_bottom_scrim")
+expand_mode = 1
+stretch_mode = 0
 
-[node name="Kicker" type="Label" parent="Center/VBox"]
-horizontal_alignment = 1
-theme_override_font_sizes/font_size = 20
-theme_override_colors/font_color = Color(1.0, 0.85, 0.2, 1)
-text = "R A C I N G"
+[node name="ContentMargin" type="MarginContainer" parent="."]
+unique_name_in_owner = true
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 56
+theme_override_constants/margin_top = 34
+theme_override_constants/margin_right = 56
+theme_override_constants/margin_bottom = 30
 
-[node name="Title" type="Label" parent="Center/VBox"]
-horizontal_alignment = 1
-theme_override_font_sizes/font_size = 76
-theme_override_colors/font_color = Color(0.96, 0.94, 0.9, 1)
+[node name="MainVBox" type="VBoxContainer" parent="ContentMargin"]
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="TopBar" type="HBoxContainer" parent="ContentMargin/MainVBox"]
+alignment = 0
+
+[node name="LocationBadge" type="PanelContainer" parent="ContentMargin/MainVBox/TopBar"]
+theme_override_styles/panel = SubResource("style_badge")
+
+[node name="LocationLabel" type="Label" parent="ContentMargin/MainVBox/TopBar/LocationBadge"]
+theme_override_colors/font_color = Color(0.96, 0.92, 0.94, 0.92)
+theme_override_fonts/font = ExtResource("4")
+theme_override_font_sizes/font_size = 13
+text = "27.7172° N, 85.3240° E   •   KATHMANDU VALLEY"
+
+[node name="TopSpacer" type="Control" parent="ContentMargin/MainVBox/TopBar"]
+size_flags_horizontal = 3
+
+[node name="DataBadge" type="PanelContainer" parent="ContentMargin/MainVBox/TopBar"]
+theme_override_styles/panel = SubResource("style_badge")
+
+[node name="DataLabel" type="Label" parent="ContentMargin/MainVBox/TopBar/DataBadge"]
+theme_override_colors/font_color = Color(1.0, 0.56, 0.66, 1)
+theme_override_fonts/font = ExtResource("4")
+theme_override_font_sizes/font_size = 13
+text = "OPEN WORLD   •   REAL OSM 3D"
+
+[node name="MidSpacerTop" type="Control" parent="ContentMargin/MainVBox"]
+size_flags_vertical = 3
+
+[node name="CenterRow" type="HBoxContainer" parent="ContentMargin/MainVBox"]
+theme_override_constants/separation = 40
+
+[node name="HeroBlock" type="VBoxContainer" parent="ContentMargin/MainVBox/CenterRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(460, 0)
+size_flags_horizontal = 0
+theme_override_constants/separation = 8
+
+[node name="Kicker" type="Label" parent="ContentMargin/MainVBox/CenterRow/HeroBlock"]
+theme_override_colors/font_color = Color(1.0, 0.44, 0.58, 1)
+theme_override_fonts/font = ExtResource("4")
+theme_override_font_sizes/font_size = 16
+text = "VALLEY EDITION   •   WALK & DRIVE"
+
+[node name="Title" type="Label" parent="ContentMargin/MainVBox/CenterRow/HeroBlock"]
+theme_override_colors/font_color = Color(0.99, 0.97, 0.96, 1)
+theme_override_colors/font_shadow_color = Color(0.05, 0.02, 0.08, 0.8)
+theme_override_constants/shadow_offset_x = 0
+theme_override_constants/shadow_offset_y = 6
+theme_override_constants/shadow_outline_size = 12
+theme_override_fonts/font = ExtResource("3")
+theme_override_font_sizes/font_size = 94
 text = "KATHMANDU"
 
-[node name="Subtitle" type="Label" parent="Center/VBox"]
-horizontal_alignment = 1
-theme_override_font_sizes/font_size = 18
-theme_override_colors/font_color = Color(0.85, 0.8, 0.75, 0.85)
-text = "Drive real OpenStreetMap streets across the Kathmandu Valley"
+[node name="AccentStrip" type="HBoxContainer" parent="ContentMargin/MainVBox/CenterRow/HeroBlock"]
+custom_minimum_size = Vector2(190, 4)
+size_flags_horizontal = 0
+theme_override_constants/separation = 0
 
-[node name="Spacer1" type="Control" parent="Center/VBox"]
-custom_minimum_size = Vector2(0, 28)
+[node name="Coral" type="ColorRect" parent="ContentMargin/MainVBox/CenterRow/HeroBlock/AccentStrip"]
+size_flags_horizontal = 3
+color = Color(1.0, 0.36, 0.52, 1)
 
-[node name="PlayButton" type="Button" parent="Center/VBox"]
+[node name="Amber" type="ColorRect" parent="ContentMargin/MainVBox/CenterRow/HeroBlock/AccentStrip"]
+size_flags_horizontal = 3
+color = Color(0.98, 0.7, 0.25, 1)
+
+[node name="Subtitle" type="Label" parent="ContentMargin/MainVBox/CenterRow/HeroBlock"]
+custom_minimum_size = Vector2(440, 0)
+theme_override_colors/font_color = Color(0.9, 0.87, 0.9, 0.88)
+theme_override_fonts/font = ExtResource("5")
+theme_override_font_sizes/font_size = 15
+text = "Start at Durbar Square. Follow a short landmark walk or take the car into Kathmandu’s streets."
+autowrap_mode = 2
+
+[node name="ActionSpacer" type="Control" parent="ContentMargin/MainVBox/CenterRow/HeroBlock"]
+custom_minimum_size = Vector2(0, 14)
+
+[node name="ButtonsRow" type="VBoxContainer" parent="ContentMargin/MainVBox/CenterRow/HeroBlock"]
+size_flags_horizontal = 0
+theme_override_constants/separation = 10
+
+[node name="PlayButton" type="Button" parent="ContentMargin/MainVBox/CenterRow/HeroBlock/ButtonsRow"]
 unique_name_in_owner = true
-size_flags_horizontal = 4
-custom_minimum_size = Vector2(280, 58)
-theme_override_font_sizes/font_size = 24
+custom_minimum_size = Vector2(300, 56)
+size_flags_horizontal = 0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.06, 0.04, 0.09, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_focus_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("4")
+theme_override_font_sizes/font_size = 20
 theme_override_styles/normal = SubResource("style_play_normal")
 theme_override_styles/hover = SubResource("style_play_hover")
-theme_override_styles/pressed = SubResource("style_play_normal")
+theme_override_styles/pressed = SubResource("style_play_hover")
 theme_override_styles/focus = SubResource("style_play_hover")
-text = "PLAY"
+text = "ENTER KATHMANDU"
 
-[node name="Spacer2" type="Control" parent="Center/VBox"]
-custom_minimum_size = Vector2(0, 10)
-
-[node name="QuitButton" type="Button" parent="Center/VBox"]
+[node name="OptionsButton" type="Button" parent="ContentMargin/MainVBox/CenterRow/HeroBlock/ButtonsRow"]
 unique_name_in_owner = true
-size_flags_horizontal = 4
-custom_minimum_size = Vector2(280, 48)
-theme_override_font_sizes/font_size = 18
-theme_override_colors/font_color = Color(0.9, 0.88, 0.85, 1)
+custom_minimum_size = Vector2(300, 46)
+size_flags_horizontal = 0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.94, 0.92, 0.95, 0.95)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_focus_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("4")
+theme_override_font_sizes/font_size = 16
 theme_override_styles/normal = SubResource("style_quit_normal")
 theme_override_styles/hover = SubResource("style_quit_hover")
 theme_override_styles/pressed = SubResource("style_quit_hover")
 theme_override_styles/focus = SubResource("style_quit_hover")
-text = "QUIT"
+text = "LAUNCH OPTIONS"
 
-[node name="Spacer3" type="Control" parent="Center/VBox"]
-custom_minimum_size = Vector2(0, 40)
+[node name="QuitButton" type="Button" parent="ContentMargin/MainVBox/CenterRow/HeroBlock/ButtonsRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 46)
+size_flags_horizontal = 0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.88, 0.85, 0.9, 0.82)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_focus_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("4")
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("style_quit_normal")
+theme_override_styles/hover = SubResource("style_quit_hover")
+theme_override_styles/pressed = SubResource("style_quit_hover")
+theme_override_styles/focus = SubResource("style_quit_hover")
+text = "QUIT TO DESKTOP"
 
-[node name="Controls" type="Label" parent="Center/VBox"]
-horizontal_alignment = 1
+[node name="CenterSpacer" type="Control" parent="ContentMargin/MainVBox/CenterRow"]
+size_flags_horizontal = 3
+
+[node name="OptionsPanel" type="PanelContainer" parent="ContentMargin/MainVBox/CenterRow"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(380, 0)
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("style_options_panel")
+
+[node name="OptionsVBox" type="VBoxContainer" parent="ContentMargin/MainVBox/CenterRow/OptionsPanel"]
+theme_override_constants/separation = 14
+
+[node name="OptionsHeader" type="Label" parent="ContentMargin/MainVBox/CenterRow/OptionsPanel/OptionsVBox"]
+theme_override_colors/font_color = Color(1.0, 0.44, 0.58, 1)
+theme_override_fonts/font = ExtResource("4")
+theme_override_font_sizes/font_size = 18
+text = "LAUNCH OPTIONS"
+
+[node name="RowSpawn" type="HBoxContainer" parent="ContentMargin/MainVBox/CenterRow/OptionsPanel/OptionsVBox"]
+
+[node name="Label" type="Label" parent="ContentMargin/MainVBox/CenterRow/OptionsPanel/OptionsVBox/RowSpawn"]
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.92, 0.9, 0.94, 0.9)
+theme_override_fonts/font = ExtResource("5")
 theme_override_font_sizes/font_size = 14
-theme_override_colors/font_color = Color(0.8, 0.76, 0.7, 0.6)
-text = "WASD walk    Space jump    E get in/out of car    R reset car"
+text = "Starting Area"
 
-[node name="Credit" type="Label" parent="."]
-anchor_top = 1.0
-anchor_bottom = 1.0
-offset_left = 20.0
-offset_top = -34.0
-offset_right = 520.0
-offset_bottom = -10.0
+[node name="SpawnButton" type="Button" parent="ContentMargin/MainVBox/CenterRow/OptionsPanel/OptionsVBox/RowSpawn"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(180, 34)
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.98, 0.96, 0.98, 1)
+theme_override_fonts/font = ExtResource("4")
 theme_override_font_sizes/font_size = 13
-theme_override_colors/font_color = Color(0.8, 0.76, 0.7, 0.5)
-text = "Central Kathmandu — built from real OpenStreetMap data"
+theme_override_styles/normal = SubResource("style_toggle_normal")
+theme_override_styles/hover = SubResource("style_toggle_hover")
+theme_override_styles/pressed = SubResource("style_toggle_hover")
+theme_override_styles/focus = SubResource("style_toggle_hover")
+text = "BASANTAPUR SQ"
+
+[node name="RowMode" type="HBoxContainer" parent="ContentMargin/MainVBox/CenterRow/OptionsPanel/OptionsVBox"]
+
+[node name="Label" type="Label" parent="ContentMargin/MainVBox/CenterRow/OptionsPanel/OptionsVBox/RowMode"]
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.92, 0.9, 0.94, 0.9)
+theme_override_fonts/font = ExtResource("5")
+theme_override_font_sizes/font_size = 14
+text = "Start Mode"
+
+[node name="ModeButton" type="Button" parent="ContentMargin/MainVBox/CenterRow/OptionsPanel/OptionsVBox/RowMode"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(180, 34)
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.98, 0.96, 0.98, 1)
+theme_override_fonts/font = ExtResource("4")
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("style_toggle_normal")
+theme_override_styles/hover = SubResource("style_toggle_hover")
+theme_override_styles/pressed = SubResource("style_toggle_hover")
+theme_override_styles/focus = SubResource("style_toggle_hover")
+text = "ON FOOT"
+
+[node name="RowTime" type="HBoxContainer" parent="ContentMargin/MainVBox/CenterRow/OptionsPanel/OptionsVBox"]
+
+[node name="Label" type="Label" parent="ContentMargin/MainVBox/CenterRow/OptionsPanel/OptionsVBox/RowTime"]
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.92, 0.9, 0.94, 0.9)
+theme_override_fonts/font = ExtResource("5")
+theme_override_font_sizes/font_size = 14
+text = "Time of Day"
+
+[node name="TimeButton" type="Button" parent="ContentMargin/MainVBox/CenterRow/OptionsPanel/OptionsVBox/RowTime"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(180, 34)
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.98, 0.96, 0.98, 1)
+theme_override_fonts/font = ExtResource("4")
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("style_toggle_normal")
+theme_override_styles/hover = SubResource("style_toggle_hover")
+theme_override_styles/pressed = SubResource("style_toggle_hover")
+theme_override_styles/focus = SubResource("style_toggle_hover")
+text = "GOLDEN DAY"
+
+[node name="RowWeather" type="HBoxContainer" parent="ContentMargin/MainVBox/CenterRow/OptionsPanel/OptionsVBox"]
+
+[node name="Label" type="Label" parent="ContentMargin/MainVBox/CenterRow/OptionsPanel/OptionsVBox/RowWeather"]
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.92, 0.9, 0.94, 0.9)
+theme_override_fonts/font = ExtResource("5")
+theme_override_font_sizes/font_size = 14
+text = "Road Surface"
+
+[node name="WeatherButton" type="Button" parent="ContentMargin/MainVBox/CenterRow/OptionsPanel/OptionsVBox/RowWeather"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(180, 34)
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.98, 0.96, 0.98, 1)
+theme_override_fonts/font = ExtResource("4")
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("style_toggle_normal")
+theme_override_styles/hover = SubResource("style_toggle_hover")
+theme_override_styles/pressed = SubResource("style_toggle_hover")
+theme_override_styles/focus = SubResource("style_toggle_hover")
+text = "DRY ASPHALT"
+
+[node name="RowDisplay" type="HBoxContainer" parent="ContentMargin/MainVBox/CenterRow/OptionsPanel/OptionsVBox"]
+
+[node name="Label" type="Label" parent="ContentMargin/MainVBox/CenterRow/OptionsPanel/OptionsVBox/RowDisplay"]
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.92, 0.9, 0.94, 0.9)
+theme_override_fonts/font = ExtResource("5")
+theme_override_font_sizes/font_size = 14
+text = "Display"
+
+[node name="FullscreenButton" type="Button" parent="ContentMargin/MainVBox/CenterRow/OptionsPanel/OptionsVBox/RowDisplay"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(180, 34)
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.98, 0.96, 0.98, 1)
+theme_override_fonts/font = ExtResource("4")
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("style_toggle_normal")
+theme_override_styles/hover = SubResource("style_toggle_hover")
+theme_override_styles/pressed = SubResource("style_toggle_hover")
+theme_override_styles/focus = SubResource("style_toggle_hover")
+text = "WINDOWED"
+
+[node name="OptionsCloseButton" type="Button" parent="ContentMargin/MainVBox/CenterRow/OptionsPanel/OptionsVBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 38)
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.98, 0.96, 0.98, 1)
+theme_override_fonts/font = ExtResource("4")
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("style_quit_normal")
+theme_override_styles/hover = SubResource("style_quit_hover")
+theme_override_styles/pressed = SubResource("style_quit_hover")
+theme_override_styles/focus = SubResource("style_quit_hover")
+text = "DONE"
+
+[node name="MidSpacerBottom" type="Control" parent="ContentMargin/MainVBox"]
+size_flags_vertical = 3
+
+[node name="BottomBar" type="HBoxContainer" parent="ContentMargin/MainVBox"]
+theme_override_constants/separation = 16
+
+[node name="ControlsCard" type="PanelContainer" parent="ContentMargin/MainVBox/BottomBar"]
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("style_controls_card")
+
+[node name="ControlsRow" type="HFlowContainer" parent="ContentMargin/MainVBox/BottomBar/ControlsCard"]
+theme_override_constants/h_separation = 18
+theme_override_constants/v_separation = 8
+
+[node name="Item1" type="HBoxContainer" parent="ContentMargin/MainVBox/BottomBar/ControlsCard/ControlsRow"]
+theme_override_constants/separation = 6
+
+[node name="Key" type="Label" parent="ContentMargin/MainVBox/BottomBar/ControlsCard/ControlsRow/Item1"]
+theme_override_colors/font_color = Color(0.98, 0.95, 0.96, 1)
+theme_override_fonts/font = ExtResource("4")
+theme_override_font_sizes/font_size = 12
+theme_override_styles/normal = SubResource("style_keycap")
+text = "WASD"
+
+[node name="Desc" type="Label" parent="ContentMargin/MainVBox/BottomBar/ControlsCard/ControlsRow/Item1"]
+theme_override_colors/font_color = Color(0.84, 0.8, 0.86, 0.9)
+theme_override_fonts/font = ExtResource("5")
+theme_override_font_sizes/font_size = 13
+text = "Drive / Walk"
+
+[node name="Item2" type="HBoxContainer" parent="ContentMargin/MainVBox/BottomBar/ControlsCard/ControlsRow"]
+theme_override_constants/separation = 6
+
+[node name="Key" type="Label" parent="ContentMargin/MainVBox/BottomBar/ControlsCard/ControlsRow/Item2"]
+theme_override_colors/font_color = Color(0.98, 0.95, 0.96, 1)
+theme_override_fonts/font = ExtResource("4")
+theme_override_font_sizes/font_size = 12
+theme_override_styles/normal = SubResource("style_keycap")
+text = "E"
+
+[node name="Desc" type="Label" parent="ContentMargin/MainVBox/BottomBar/ControlsCard/ControlsRow/Item2"]
+theme_override_colors/font_color = Color(0.84, 0.8, 0.86, 0.9)
+theme_override_fonts/font = ExtResource("5")
+theme_override_font_sizes/font_size = 13
+text = "Enter / Exit Car"
+
+[node name="Item3" type="HBoxContainer" parent="ContentMargin/MainVBox/BottomBar/ControlsCard/ControlsRow"]
+theme_override_constants/separation = 6
+
+[node name="Key" type="Label" parent="ContentMargin/MainVBox/BottomBar/ControlsCard/ControlsRow/Item3"]
+theme_override_colors/font_color = Color(0.98, 0.95, 0.96, 1)
+theme_override_fonts/font = ExtResource("4")
+theme_override_font_sizes/font_size = 12
+theme_override_styles/normal = SubResource("style_keycap")
+text = "TAB"
+
+[node name="Desc" type="Label" parent="ContentMargin/MainVBox/BottomBar/ControlsCard/ControlsRow/Item3"]
+theme_override_colors/font_color = Color(0.84, 0.8, 0.86, 0.9)
+theme_override_fonts/font = ExtResource("5")
+theme_override_font_sizes/font_size = 13
+text = "Search POIs"
+
+[node name="Item4" type="HBoxContainer" parent="ContentMargin/MainVBox/BottomBar/ControlsCard/ControlsRow"]
+theme_override_constants/separation = 6
+
+[node name="Key" type="Label" parent="ContentMargin/MainVBox/BottomBar/ControlsCard/ControlsRow/Item4"]
+theme_override_colors/font_color = Color(0.98, 0.95, 0.96, 1)
+theme_override_fonts/font = ExtResource("4")
+theme_override_font_sizes/font_size = 12
+theme_override_styles/normal = SubResource("style_keycap")
+text = "R"
+
+[node name="Desc" type="Label" parent="ContentMargin/MainVBox/BottomBar/ControlsCard/ControlsRow/Item4"]
+theme_override_colors/font_color = Color(0.84, 0.8, 0.86, 0.9)
+theme_override_fonts/font = ExtResource("5")
+theme_override_font_sizes/font_size = 13
+text = "Reset"
+
+[node name="Item5" type="HBoxContainer" parent="ContentMargin/MainVBox/BottomBar/ControlsCard/ControlsRow"]
+theme_override_constants/separation = 6
+
+[node name="Key" type="Label" parent="ContentMargin/MainVBox/BottomBar/ControlsCard/ControlsRow/Item5"]
+theme_override_colors/font_color = Color(0.98, 0.95, 0.96, 1)
+theme_override_fonts/font = ExtResource("4")
+theme_override_font_sizes/font_size = 12
+theme_override_styles/normal = SubResource("style_keycap")
+text = "F6 / F7"
+
+[node name="Desc" type="Label" parent="ContentMargin/MainVBox/BottomBar/ControlsCard/ControlsRow/Item5"]
+theme_override_colors/font_color = Color(0.84, 0.8, 0.86, 0.9)
+theme_override_fonts/font = ExtResource("5")
+theme_override_font_sizes/font_size = 13
+text = "Dusk / Wet"
+
+[node name="Credit" type="Label" parent="ContentMargin/MainVBox/BottomBar"]
+size_flags_vertical = 8
+theme_override_colors/font_color = Color(0.9, 0.85, 0.88, 0.65)
+theme_override_fonts/font = ExtResource("5")
+theme_override_font_sizes/font_size = 13
+text = "Central Kathmandu  •  5,000+ POIs"
+
+[node name="FadeOverlay" type="ColorRect" parent="."]
+unique_name_in_owner = true
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.035, 0.025, 0.06, 0)

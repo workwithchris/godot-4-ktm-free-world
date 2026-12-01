@@ -1,0 +1,7 @@
+Textures are CC0 (public domain) scans from Poly Haven. They are generic material references, not photographs of Boudhanath.
+https://polyhaven.com/license
+Brick pavement by Charlotte Baglioni: https://polyhaven.com/a/brick_pavement
+Wall bricks plaster by Rob Tuytel: https://polyhaven.com/a/wall_bricks_plaster
+Plastered wall 05: https://polyhaven.com/a/plastered_wall_05
+Downloaded 9 October 2026 via https://api.polyhaven.com/files/<asset>.
+Diffuse, OpenGL normal and roughness maps at 1k resolution.

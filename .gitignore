@@ -1,0 +1,4 @@
+.godot/editor/
+.godot/imported/
+.DS_Store
+*.tmp

@@ -15,10 +15,13 @@ var _car: Node3D
 func _ready() -> void:
 	_car = get_node_or_null(car_path)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	visible = false
 
 func _process(_delta: float) -> void:
 	if _car == null or material == null:
 		return
 	var kmh: float = _car.linear_velocity.length() * 3.6
 	var t := clampf((kmh - blur_start_kmh) / maxf(blur_max_kmh - blur_start_kmh, 0.01), 0.0, 1.0)
-	material.set_shader_parameter("amount", t * max_blur)
+	visible = t > 0.001
+	if visible:
+		material.set_shader_parameter("amount", t * max_blur)

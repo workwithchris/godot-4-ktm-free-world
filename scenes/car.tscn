@@ -1,13 +1,13 @@
-[gd_scene load_steps=14 format=3 uid="uid://car_racing_main"]
+[gd_scene load_steps=18 format=3 uid="uid://car_racing_main"]
 
 [ext_resource type="Script" path="res://scripts/car.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/car_body.gd" id="2"]
 
 [sub_resource type="StandardMaterial3D" id="mat_cabin"]
-albedo_color = Color(0.09, 0.1, 0.14, 1)
-metallic = 0.85
-metallic_specular = 0.9
-roughness = 0.05
+albedo_color = Color(0.16, 0.22, 0.26, 1)
+metallic = 0.32
+metallic_specular = 0.6
+roughness = 0.23
 
 [sub_resource type="BoxMesh" id="mesh_cabin"]
 material = SubResource("mat_cabin")
@@ -30,7 +30,7 @@ height = 0.3
 albedo_color = Color(1, 0.98, 0.9, 1)
 emission_enabled = true
 emission = Color(1, 0.95, 0.75, 1)
-emission_energy_multiplier = 4.0
+emission_energy_multiplier = 0.65
 metallic = 0.2
 roughness = 0.2
 
@@ -42,7 +42,7 @@ size = Vector3(0.32, 0.16, 0.08)
 albedo_color = Color(0.7, 0.05, 0.05, 1)
 emission_enabled = true
 emission = Color(1, 0.1, 0.08, 1)
-emission_energy_multiplier = 3.0
+emission_energy_multiplier = 0.24
 metallic = 0.2
 roughness = 0.25
 
@@ -59,6 +59,22 @@ roughness = 0.3
 material = SubResource("mat_mirror")
 size = Vector3(0.12, 0.12, 0.22)
 
+[sub_resource type="BoxMesh" id="mesh_roof"]
+material = SubResource("mat_mirror")
+size = Vector3(1.54, 0.065, 1.66)
+
+[sub_resource type="BoxMesh" id="mesh_bumper"]
+material = SubResource("mat_wheel")
+size = Vector3(1.71, 0.12, 0.18)
+
+[sub_resource type="StandardMaterial3D" id="mat_plate"]
+albedo_color = Color(0.63, 0.15, 0.12, 1)
+roughness = 0.78
+
+[sub_resource type="BoxMesh" id="mesh_plate"]
+material = SubResource("mat_plate")
+size = Vector3(0.37, 0.11, 0.035)
+
 [node name="Car" type="VehicleBody3D"]
 mass = 400.0
 center_of_mass_mode = 1
@@ -72,6 +88,29 @@ script = ExtResource("2")
 [node name="Cabin" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
 mesh = SubResource("mesh_cabin")
+
+[node name="Roof" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.951, 0)
+mesh = SubResource("mesh_roof")
+
+[node name="FrontBumper" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.09, -1.92)
+mesh = SubResource("mesh_bumper")
+
+[node name="RearBumper" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.09, 1.92)
+mesh = SubResource("mesh_bumper")
+
+[node name="Plate" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.19, 1.963)
+mesh = SubResource("mesh_plate")
+
+[node name="PlateText" type="Label3D" parent="Plate"]
+position = Vector3(0, 0, 0.019)
+pixel_size = 0.0025
+font_size = 25
+outline_size = 0
+text = "KTM 04"
 
 [node name="MirrorL" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.85, 0.72, -0.65)

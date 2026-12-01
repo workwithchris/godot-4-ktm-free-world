@@ -2,14 +2,13 @@ shader_type spatial;
 render_mode cull_disabled, diffuse_burley, specular_schlick_ggx;
 
 uniform sampler2D asphalt_tex : source_color, filter_linear_mipmap, repeat_enable;
-uniform vec2 uv_scale = vec2(0.3, 0.3);
+uniform vec2 uv_scale = vec2(0.34, 0.34);
 
 // Global "just rained" wetness control (0 = bone dry, 1 = soaked). Drive this
 // from a weather system later via ShaderMaterial.set_shader_parameter("wetness", x).
 uniform float wetness : hint_range(0.0, 1.0) = 0.12;
-uniform vec3 wet_tint : source_color = vec3(0.04, 0.04, 0.05);
+uniform vec3 wet_tint : source_color = vec3(0.02, 0.022, 0.026);
 uniform float tire_wear_strength : hint_range(0.0, 1.0) = 0.4;
-uniform float bump_depth : hint_range(0.0, 2.0) = 0.6;
 
 varying vec3 v_world_pos;
 
@@ -17,51 +16,40 @@ void vertex() {
 	v_world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
 
-float hash21(vec2 p) {
-	p = fract(p * vec2(123.34, 456.21));
-	p += dot(p, p + 45.32);
-	return fract(p.x * p.y);
-}
-
-float value_noise(vec2 p) {
-	vec2 i = floor(p);
-	vec2 f = fract(p);
-	float a = hash21(i);
-	float b = hash21(i + vec2(1.0, 0.0));
-	float c = hash21(i + vec2(0.0, 1.0));
-	float d = hash21(i + vec2(1.0, 1.0));
-	vec2 u = f * f * (3.0 - 2.0 * f);
-	return mix(a, b, u.x) + (c - a) * u.y * (1.0 - u.x) + (d - b) * u.x * u.y;
-}
+#include "res://shaders/noise.gdshaderinc"
 
 void fragment() {
 	vec2 uv = v_world_pos.xz * uv_scale;
-	vec3 tex = texture(asphalt_tex, uv).rgb;
+	// Authored as sRGB; convert before lighting or the road reads as pale concrete.
+	vec3 tex = pow(texture(asphalt_tex, uv).rgb, vec3(2.2));
+	tex = mix(vec3(0.86), tex, 0.55);
+
+	// Freshly pitched dark charcoal asphalt with fine aggregate grain and subtle patch repairs.
+	float grain = value_noise(v_world_pos.xz * 2.7);
+	vec3 albedo = tex * vec3(0.068, 0.069, 0.073) * mix(0.90, 1.10, grain);
+
+	float patch = smoothstep(0.62, 0.76, value_noise(v_world_pos.xz * 0.085));
+	albedo = mix(albedo, albedo * 1.45 + vec3(0.006, 0.006, 0.007), patch * 0.30);
+
+	// Hairline cracks / tar seams.
+	float seam = 1.0 - smoothstep(0.0, 0.035, abs(value_noise(v_world_pos.xz * 0.42) - 0.5));
+	albedo *= 1.0 - seam * 0.35;
 
 	// Low-frequency blobs read as puddles; only shiny/dark where wetness is high.
 	float puddle = smoothstep(0.55, 0.78, value_noise(v_world_pos.xz * 0.05)) * wetness;
 
-	// Elongated streaks along a road-ish axis read as tire/rubber wear.
-	float streak = value_noise(vec2(v_world_pos.x * 0.6, v_world_pos.z * 0.05));
-	float wear = smoothstep(0.5, 0.85, streak) * tire_wear_strength;
+	// UV.x is across the ribbon and UV.y follows the street in metres.
+	float tracks = 1.0 - smoothstep(0.025, 0.11, abs(abs(UV.x - 0.5) - 0.25));
+	float streak = value_noise(vec2(UV.x * 22.0, UV.y * 0.055));
+	float wear = tracks * mix(0.45, 1.0, streak) * tire_wear_strength;
+	float shoulder = smoothstep(0.40, 0.50, abs(UV.x - 0.5));
+	albedo = mix(albedo, albedo * vec3(1.27, 1.19, 1.08), shoulder * grain);
 
-	vec3 albedo = tex * COLOR.rgb;
-	albedo = mix(albedo, albedo * 0.45, wear);
-	albedo = mix(albedo, wet_tint, puddle * 0.7);
-
-	// Cheap fake bump: perturb the normal from a noise-height gradient instead
-	// of sampling a real normal map (no extra texture, still breaks up flatness).
-	vec2 nuv = uv * 8.0;
-	float e = 0.05;
-	float h_c = value_noise(nuv);
-	float h_x = value_noise(nuv + vec2(e, 0.0));
-	float h_z = value_noise(nuv + vec2(0.0, e));
-	vec3 bump = normalize(vec3((h_c - h_x) * bump_depth, 1.0, (h_c - h_z) * bump_depth));
-	NORMAL_MAP = bump * 0.5 + 0.5;
-	NORMAL_MAP_DEPTH = 1.0;
+	albedo = mix(albedo, albedo * 0.7, wear);
+	albedo = mix(albedo, pow(wet_tint, vec3(2.2)), puddle * 0.7);
 
 	ALBEDO = albedo;
-	ROUGHNESS = clamp(mix(0.92, 0.12, puddle) - wear * 0.1, 0.05, 1.0);
+	ROUGHNESS = clamp(mix(0.90, 0.10, puddle) - wear * 0.08, 0.05, 1.0);
 	METALLIC = puddle * 0.15;
 	SPECULAR = mix(0.3, 0.9, puddle);
 }
